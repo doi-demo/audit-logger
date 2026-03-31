@@ -14,13 +14,7 @@ type AuditEvent struct {
 	Timestamp string `json:"timestamp"`
 }
 
-type Exporter struct {
-	Destination string
-	flush       func([]AuditEvent)
-}
-
 var events []AuditEvent
-var exporter *Exporter
 
 func logEvent(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -36,10 +30,6 @@ func logEvent(w http.ResponseWriter, r *http.Request) {
 
 	event.Timestamp = time.Now().UTC().Format(time.RFC3339)
 	events = append(events, event)
-
-	if len(events)%10 == 0 {
-		exporter.flush(events)
-	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
